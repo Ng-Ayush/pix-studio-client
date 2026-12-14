@@ -54,6 +54,10 @@
                         <h2 class="text-white">Hello, {{userData?.studio_name}}</h2>
                         <!-- <small class="text-white">Tagline</small> -->
                     </div>
+                    <button type="button" class="dashboard-help-trigger ml-auto" (click)="openHelpModal()"
+                        aria-haspopup="dialog">
+                        Help ?
+                    </button>
                 </div>
             </div>
         </div>
@@ -279,4 +283,51 @@
             </button>
         </div>
     </div>
-</div>
+    </div>
+
+    <div *ngIf="isHelpModalOpen" class="dashboard-help-overlay" (click)="closeHelpModal()"
+        (keydown.escape)="closeHelpModal()">
+        <section class="dashboard-help-dialog" role="dialog" aria-modal="true" aria-labelledby="help-dialog-title"
+            (click)="$event.stopPropagation()">
+            <button type="button" class="dashboard-help-close" aria-label="Close help form"
+                [disabled]="isTicketSubmitting" (click)="closeHelpModal()">&times;</button>
+            <div class="dashboard-help-icon" aria-hidden="true">?</div>
+            <p class="dashboard-help-eyebrow">MyStudio support</p>
+            <h2 id="help-dialog-title">How can we help?</h2>
+            <p class="dashboard-help-copy">Share your contact details and tell us what you need help with. Our team will
+                follow up.</p> 
+
+            <section class="dashboard-help-videos" aria-label="Help videos">
+                <h3>Help videos</h3>
+                <p *ngIf="isHelpVideosLoading" class="dashboard-help-empty">Loading help videos...</p>
+                <p *ngIf="!isHelpVideosLoading && !helpVideos.length" class="dashboard-help-empty">
+                    No help videos available yet.
+                </p>
+                <details *ngFor="let video of helpVideos" class="dashboard-help-video">
+                    <summary>{{ video.title }}</summary>
+                    <a [href]="video.video_url" target="_blank" rel="noopener noreferrer">{{ video.video_url }}</a>
+                </details>
+            </section>
+
+            <form class="dashboard-help-form" (ngSubmit)="submitHelpTicket()" #helpForm="ngForm">
+                <label for="help-customer-name">Customer or studio name</label>
+                <input id="help-customer-name" type="text" name="customerName" [(ngModel)]="helpTicket.customer_name"
+                    autocomplete="name" maxlength="120" required>
+
+                <label for="help-phone-number">Phone number</label>
+                <input id="help-phone-number" type="tel" name="phoneNumber" [(ngModel)]="helpTicket.phone_number"
+                    autocomplete="tel" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" required>
+                <small class="dashboard-help-hint">Enter a 10-digit phone number.</small>
+
+                <label for="help-description">What do you need help with?</label>
+                <textarea id="help-description" name="description" [(ngModel)]="helpTicket.description" rows="4"
+                    maxlength="2000" placeholder="Describe the issue or question and what you were trying to do."
+                    required></textarea>
+
+                <button type="submit" class="dashboard-help-submit"
+                    [disabled]="!helpForm.form.valid || isTicketSubmitting">
+                    {{ isTicketSubmitting ? 'Submitting...' : 'Ask help now' }}
+                </button>
+            </form>
+        </section>
+    </div>

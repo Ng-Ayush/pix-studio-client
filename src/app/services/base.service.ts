@@ -55,7 +55,13 @@ export class BaseService {
     'getFoldersByEventId': '/api/mystudio/photo-selection/getFoldersByEventId',
     'updateFaceDescriptorEvent': '/api/mystudio/photo-selection/updateFaceDescriptorEvent',
     'reUploadFaceDescriptor': '/api/mystudio/photo-selection/reUploadFaceDescriptor',
+    'getGlobalInstaStatus': '/api/mystudio/photo-selection/getGlobalInstaStatus',
 
+    'requestFolderZip': '/api/mystudio/zip/folder',
+    'checkActiveZipJob': '/api/mystudio/zip',
+    'getZipJobStatus': '/api/mystudio/zip/download-zip',
+    'getZipPartUrl': '/api/mystudio/zip/download-zip',
+    
 
     //Customer Photo Selection
     'verifyUniqueCode': '/api/mystudio/photo-selection/verifyUniqueCode',
@@ -119,6 +125,7 @@ export class BaseService {
     'verifyPayment': '/api/mystudio/manage-features/verify-payment',
     'onImgUpload': '/api/mystudio/manage-features/onImgUpload',
     'getAllRequests': '/api/mystudio/customer-request/getAllRequests',
+    'createTicket': '/api/mystudio/customer-request/createTicket',
     'getRequestById': '/api/mystudio/customer-request/getRequestById',
     'updateRequest': '/api/mystudio/customer-request/updateRequest',
     'resolved': '/api/mystudio/customer-request/resolved',
@@ -130,6 +137,9 @@ export class BaseService {
     'createPromocode':'/api/mystudio/super-admin/createPromocode',
     'updatePromocode':'/api/mystudio/super-admin/updatePromocode',
     'togglePromocodeStatus':'/api/mystudio/super-admin/togglePromocodeStatus',
+    'getHelpVideos':'/api/mystudio/super-admin/help-videos',
+    'createHelpVideo':'/api/mystudio/super-admin/help-videos',
+    'deleteHelpVideo':'/api/mystudio/super-admin/help-videos',
 
     'verifyAndApplyPromoCode':'/api/mystudio/manage-features/verifyAndApplyPromoCode',
     'getFeatureListByUserId':'/api/mystudio/manage-features/getFeatureListByUserId',
@@ -174,7 +184,7 @@ export class BaseService {
     return this.http.delete(environment.apiUrl + url ).subscribe((data: any) => { callback(data) }, (error: HttpErrorResponse) => this.handleError(error, callback));
   }
 
-  private handleError(error: HttpErrorResponse, callback: any) {
+  protected handleError(error: HttpErrorResponse, callback: any) {
   if (error.status == 403) {
     // Clear storage and redirect
     this.alert.error(error.error.error,5000);

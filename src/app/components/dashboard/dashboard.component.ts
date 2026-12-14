@@ -11,7 +11,7 @@ import {
   ApexXAxis
 } from 'ng-apexcharts';
 import { FormsModule } from '@angular/forms';
-import { AdminService } from '../../services/admin.service';
+import { AdminService, type HelpVideo } from '../../services/admin.service';
 import { CommonService } from '../../services/common.service';
 import { AlertService } from '../../services/alert.service';
 @Component({
@@ -60,6 +60,15 @@ export class DashboardComponent implements OnInit {
   currentUserId: any = -1;
   showLogOutModal: boolean = false;
   showUnderConstructionModal: boolean = false;
+  isHelpModalOpen = false;
+  isTicketSubmitting = false;
+  helpTicket = {
+    customer_name: '',
+    phone_number: '',
+    description: '',
+  };
+  helpVideos: HelpVideo[] = [];
+  isHelpVideosLoading = false;
   userData: any = {};
   dynamicImages: any = [];
   days: number = 0;
@@ -106,6 +115,61 @@ export class DashboardComponent implements OnInit {
         // this.xAxis = { categories };
 
       }
+    });
+  }
+
+  openHelpModal() {
+    this.helpTicket = {
+      customer_name: this.userData?.studio_name || this.userData?.profile_name || this.userData?.name || '',
+      phone_number: this.userData?.phone_number || '',
+      description: '',
+    };
+    this.isHelpModalOpen = true;
+    this.loadHelpVideos();
+  }
+
+  private loadHelpVideos() {
+    this.isHelpVideosLoading = true;
+    this._service.getHelpVideos((res: any) => {
+      this.isHelpVideosLoading = false;
+      if (res?.status === 200 && Array.isArray(res.data)) {
+        this.helpVideos = res.data;
+        return;
+      }
+      if (res?.errorHandled) return;
+      this.alert.error(res?.message || 'Unable to load help videos. Please try again.');
+    });
+  }
+
+  closeHelpModal() {
+    if (!this.isTicketSubmitting) {
+      this.isHelpModalOpen = false;
+    }
+  }
+
+  submitHelpTicket() {
+    const customerName = this.helpTicket.customer_name.trim();
+    const phoneNumber = this.helpTicket.phone_number.trim();
+    const description = this.helpTicket.description.trim();
+    if (!customerName || !/^\d{10}$/.test(phoneNumber) || !description || this.isTicketSubmitting) {
+      return;
+    }
+
+    this.isTicketSubmitting = true;
+    this._service.createTicket({
+      customer_name: customerName,
+      phone_number: phoneNumber,
+      description,
+      customer_unique_id: localStorage.getItem('currentUserId'),
+    }, (res: any) => {
+      this.isTicketSubmitting = false;
+      if (res?.status === 200 || res?.status === 201) {
+        this.isHelpModalOpen = false;
+        this.alert.success(res.message || 'Your help request has been submitted.');
+        return;
+      }
+      if (res?.errorHandled) return;
+      this.alert.error(res?.message || res?.error || 'Unable to submit your help request. Please try again.');
     });
   }
 

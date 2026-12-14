@@ -78,6 +78,59 @@
                         <p class="text-gray-600">{{ filteredItems.length > 0 ? filteredItems.length : 'No' }} Requests
                         </p>
                     </div>
+                    <button type="button" (click)="openHelpVideoModal()"
+                        class="bg-[#494CA2] hover:bg-[#393b82] text-white px-4 py-2 rounded-lg">
+                        Add New Help Video
+                    </button>
+                </div>
+
+                <section class="mb-8 rounded-lg bg-white p-5 shadow-md">
+                    <h2 class="mb-4 text-xl font-bold text-gray-800">Help videos</h2>
+                    <p *ngIf="helpVideos.length === 0" class="text-gray-600">No help videos added.</p>
+                    <div *ngFor="let video of helpVideos"
+                        class="flex flex-wrap items-center justify-between gap-3 border-t border-gray-200 py-3">
+                        <div class="min-w-0">
+                            <h3 class="font-semibold text-gray-800">{{ video.title }}</h3>
+                            <a [href]="video.video_url" target="_blank" rel="noopener noreferrer"
+                                class="break-all text-sm text-indigo-700 underline">{{ video.video_url }}</a>
+                        </div>
+                        <button type="button" (click)="deleteHelpVideo(video)"
+                            [disabled]="deletingHelpVideoId === video.id"
+                            class="rounded-lg bg-red-600 px-4 py-2 text-sm text-white disabled:opacity-50">
+                            {{ deletingHelpVideoId === video.id ? 'Deleting...' : 'Delete' }}
+                        </button>
+                    </div>
+                </section>
+
+                <div *ngIf="isHelpVideoModalOpen"
+                    class="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 p-4">
+                    <form (ngSubmit)="createHelpVideo()" #helpVideoFormElement="ngForm"
+                        class="w-full max-w-lg rounded-xl bg-white p-6 shadow-xl">
+                        <div class="mb-5 flex items-center justify-between">
+                            <h2 class="text-xl font-bold text-gray-800">Add New Help Video</h2>
+                            <button type="button" (click)="closeHelpVideoModal()" [disabled]="isHelpVideoSaving"
+                                aria-label="Close" class="text-2xl text-gray-500 disabled:opacity-50">&times;</button>
+                        </div>
+                        <label for="help-video-title" class="mb-2 block text-sm font-semibold">Title</label>
+                        <input id="help-video-title" name="helpVideoTitle" [(ngModel)]="helpVideoForm.title"
+                            maxlength="255" required
+                            class="mb-4 w-full rounded-lg border border-gray-300 px-3 py-2">
+                        <label for="help-video-url" class="mb-2 block text-sm font-semibold">Video URL</label>
+                        <input id="help-video-url" name="helpVideoUrl" type="url"
+                            [(ngModel)]="helpVideoForm.video_url" maxlength="2048" required
+                            placeholder="https://..."
+                            class="mb-6 w-full rounded-lg border border-gray-300 px-3 py-2">
+                        <div class="flex justify-end gap-3">
+                            <button type="button" (click)="closeHelpVideoModal()" [disabled]="isHelpVideoSaving"
+                                class="rounded-lg border border-gray-300 px-4 py-2 disabled:opacity-50">
+                                Cancel
+                            </button>
+                            <button type="submit" [disabled]="!helpVideoFormElement.form.valid || isHelpVideoSaving"
+                                class="rounded-lg bg-[#494CA2] px-4 py-2 text-white disabled:opacity-50">
+                                {{ isHelpVideoSaving ? 'Saving...' : 'Save video' }}
+                            </button>
+                        </div>
+                    </form>
                 </div>
 
                 <div class="relative mb-6">

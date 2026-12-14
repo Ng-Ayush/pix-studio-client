@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { BaseService } from './base.service';
 import { HttpClient } from '@angular/common/http';
+import { environment } from '../../environments/environment';
 
 @Injectable({
   providedIn: 'root'
@@ -118,10 +119,30 @@ export class PhotoSelectionService extends BaseService {
   }
 
   updateFaceDescriptorEvent(event_id: any, callback: any) {
-    return this.postData({}, this.httpUrls['updateFaceDescriptorEvent']+"/"+event_id, callback)
+    return this.postData({}, this.httpUrls['updateFaceDescriptorEvent'] + "/" + event_id, callback)
   }
 
   reUploadFaceDescriptor(event_id: any, callback: any) {
-    return this.postData({}, this.httpUrls['reUploadFaceDescriptor']+"/"+event_id, callback)
+    return this.postData({}, this.httpUrls['reUploadFaceDescriptor'] + "/" + event_id, callback)
+  }
+
+  getGlobalInstaStatus(callback: any) {
+    return this.getData({}, this.httpUrls['getGlobalInstaStatus'], callback)
+  }
+
+  requestFolderZip(folderId: any, createdBy: any, cb: (res: any) => void) {
+    return this.postData({}, this.httpUrls['requestFolderZip'] + `/${folderId}?created_by=${createdBy}`, cb);
+  }
+
+  checkActiveZipJob(folderId: any, createdBy: any, cb: (res: any) => void) {
+    this.getData({}, this.httpUrls['checkActiveZipJob'] + `/${folderId}/check-active-job?created_by=${createdBy}`, cb);
+  }
+
+  getZipJobStatus(jobId: string, cb: (res: any) => void) {
+    this.getData({}, this.httpUrls['getZipJobStatus'] + `/${jobId}`, cb);
+  }
+
+  getZipPartUrl(jobId: string, partNumber: number, cb: (res: any) => void) {
+    this.getData({}, this.httpUrls['getZipPartUrl'] + `/${jobId}/file/${partNumber}`, cb);
   }
 }

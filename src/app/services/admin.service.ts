@@ -1,6 +1,15 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Injectable } from '@angular/core';
+import { Observable } from 'rxjs';
 import { BaseService } from './base.service';
+import { environment } from '../../environments/environment';
+
+export interface HelpVideo {
+  id: number;
+  title: string;
+  video_url: string;
+  created_at?: string;
+}
 
 @Injectable({
   providedIn: 'root'
@@ -59,6 +68,53 @@ export class AdminService extends BaseService {
   }
   getAllRequests(callback: any) {
     return this.getData({}, this.httpUrls['getAllRequests'], callback)
+  }
+
+  createTicket(params: any, callback: any) {
+    return this.helpRequest(
+      this.http.post(environment.apiUrl + this.httpUrls['createTicket'], params),
+      callback,
+      'Unable to create support ticket.'
+    );
+  }
+
+  getHelpVideos(callback: any) {
+    return this.helpRequest(
+      this.http.get(environment.apiUrl + this.httpUrls['getHelpVideos']),
+      callback,
+      'Unable to load help videos.'
+    );
+  }
+
+  createHelpVideo(params: { title: string; video_url: string }, callback: any) {
+    return this.helpRequest(
+      this.http.post(environment.apiUrl + this.httpUrls['createHelpVideo'], params),
+      callback,
+      'Unable to add help video.'
+    );
+  }
+
+  deleteHelpVideo(id: number, callback: any) {
+    return this.helpRequest(
+      this.http.delete(`${environment.apiUrl}${this.httpUrls['deleteHelpVideo']}/${id}`),
+      callback,
+      'Unable to delete help video.'
+    );
+  }
+
+  private helpRequest(request: Observable<any>, callback: any, fallbackMessage: string) {
+    return request.subscribe(
+      (data: any) => callback(data),
+      (error: HttpErrorResponse) => {
+        const authErrorHandled = error.status === 403;
+        if (authErrorHandled) this.handleError(error, () => undefined);
+        callback({
+          status: error.status,
+          message: error.error?.message || error.error?.error || error.message || fallbackMessage,
+          errorHandled: authErrorHandled,
+        });
+      }
+    );
   }
 
   markAsResolvedByStatus(id: any, callback: any) {
